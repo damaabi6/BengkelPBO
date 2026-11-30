@@ -1,16 +1,18 @@
 package com.bengkel;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
 import com.bengkel.Class.Karyawan.Admin;
+import com.bengkel.Class.Karyawan.Mekanik;
 import com.bengkel.Class.Karyawan.Petugas;
 import com.bengkel.Class.Karyawan.User;
+import com.bengkel.Class.KendaraanPelanggan.Kendaraan;
+import com.bengkel.Class.KendaraanPelanggan.Pelanggan;
 import com.bengkel.MasterData.DataKaryawan;
+import com.bengkel.MasterData.DataKendaraanPelanggan;
+import com.bengkel.Utils.DBUtils;
 import com.bengkel.Utils.TextUtils;
 import javafx.application.Application;
 
@@ -20,11 +22,17 @@ import static com.bengkel.Utils.DBUtils.getConnection;
 public class Main {
 
     public static List<User> staticUsersList = new ArrayList<>();
-    public static List<DataKaryawan> staticKaryawansList = new ArrayList<>();
+    public static List<Mekanik> staticMekanikList = new ArrayList<>();
+    public static List<Kendaraan> staticKendaraanList = new ArrayList<>();
+    public static List<Pelanggan> staticPelangganList = new ArrayList<>();
 
     public static void main(String[] args) {
-        // Jangan dihapus, membaca data user dari DB
+
+        // Jangan dihapus, membaca data dari DB
         staticUsersList = DataKaryawan.getAllUsers();
+        staticMekanikList = DataKaryawan.getAllMekanik();
+        staticKendaraanList = DataKendaraanPelanggan.getAllKendaraan();
+        staticPelangganList = DataKendaraanPelanggan.getAllPelanggan();
         Application.launch(MainApp.class, args);
     }
 

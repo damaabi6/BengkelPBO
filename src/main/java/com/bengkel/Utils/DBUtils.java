@@ -8,25 +8,30 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
+import java.security.SecureRandom;
+
 public class DBUtils {
-    
-    public static Connection getConnection() {
-        try {
-            String currentDir = System.getProperty("user.dir");
-            
-            File dbFile = new File(currentDir, "databaseBengkel.db");
-            
-            String url = "jdbc:sqlite:" + dbFile.getAbsolutePath();
-            
-            // Debug untuk cek path database
-            // System.out.println("[DB Info] Mengakses database di: " + dbFile.getAbsolutePath());
 
-            return DriverManager.getConnection(url);
+    private static final SecureRandom RANDOM = new SecureRandom();
+    public static String generateRandomId() {
+        // Menghasilkan angka acak diformat menjadi 8 digit
+        int randomNumber = RANDOM.nextInt(100000000);
+        return String.format("%08d", randomNumber);
+    }
 
+    public static Connection getConnection() throws SQLException {
+        File dbFile = new File(System.getProperty("user.dir"), "databaseBengkel.db");
+        String url = "jdbc:sqlite:" + dbFile.getAbsolutePath();
+
+        Connection conn = DriverManager.getConnection(url);
+        try (Statement stmt = conn.createStatement()) {
+            stmt.execute("PRAGMA foreign_keys = ON;");
+            stmt.execute("PRAGMA busy_timeout = 5000;");
         } catch (SQLException e) {
-            System.out.println("[DBUtils Error] Gagal terhubung ke database: " + e.getMessage());
-            return null;
+            conn.close();
+            throw e;
         }
+        return conn;
     }
 
     public static void dropTable(String tableName) {
@@ -52,9 +57,9 @@ public class DBUtils {
         try (Connection conn = getConnection();
              Statement stmt = conn.createStatement()) {
             stmt.execute(sql);
-            System.out.println("[Helper] Tabel 'users' berhasil disiapkan.");
+            System.out.println("[DBUtils] Tabel 'users' berhasil disiapkan.");
         } catch (SQLException e) {
-            System.out.println("[Helper Error] Gagal membuat tabel: " + e.getMessage());
+            System.out.println("[DBUtils Error] Gagal membuat tabel: " + e.getMessage());
         }
     }
 

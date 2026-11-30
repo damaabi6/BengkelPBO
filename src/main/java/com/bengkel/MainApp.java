@@ -1,6 +1,8 @@
 package com.bengkel;
 
+import com.bengkel.Class.Karyawan.Mekanik;
 import com.bengkel.Class.Karyawan.User;
+import com.bengkel.Enums.StatusMekanik;
 import com.bengkel.MasterData.DataKaryawan;
 import javafx.application.Application;
 import javafx.beans.property.SimpleStringProperty;
@@ -8,15 +10,7 @@ import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.CheckBox;
-import javafx.scene.control.ButtonType;
-import javafx.scene.control.Label;
-import javafx.scene.control.PasswordField;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
@@ -32,6 +26,11 @@ public class MainApp extends Application {
         stage.setTitle("Sistem Manajemen Bengkel");
         showLogin();
         stage.show();
+    }
+
+    private void setStatus(Label label, String text, boolean ok) {
+        label.setStyle(ok ? "-fx-text-fill: green;" : "-fx-text-fill: red;");
+        label.setText(text);
     }
 
     // ===================== LOGIN =====================
@@ -88,11 +87,13 @@ public class MainApp extends Application {
     // ===================== MENU PETUGAS =====================
     private void showPetugas(User user) {
         Label info = new Label("Selamat datang, " + user.getUsername() + ".\nHak Akses: Petugas / Staff");
-        Label todo = new Label("(Menu petugas belum diimplementasi)");
+        info.setStyle("-fx-font-size: 15px; -fx-font-weight: bold;");
+        Button btnTabelMekanik = new Button("Tabel Mekanik");
         Button btnLogout = new Button("Logout");
         btnLogout.setOnAction(e -> showLogin());
+        btnTabelMekanik.setOnAction(e -> showMekanikTable(user));
 
-        VBox root = new VBox(15, info, todo, btnLogout);
+        VBox root = new VBox(15, info, btnTabelMekanik, btnLogout);
         root.setPadding(new Insets(25));
         root.setAlignment(Pos.CENTER);
 
@@ -104,7 +105,6 @@ public class MainApp extends Application {
         Label header = new Label("Menu Admin - " + admin.getUsername());
         header.setStyle("-fx-font-size: 15px; -fx-font-weight: bold;");
 
-        // --- Form insert user ---
         Button btnTabelUsers = new Button("Tabel Users");
         Button btnLogout = new Button("Logout");
         Label status = new Label();
@@ -233,12 +233,119 @@ public class MainApp extends Application {
         stage.setScene(new Scene(root, 650, 480));
     }
 
-    private void adminShowMekanik() {
+    private void showMekanikTable(User user) {
+        Label header = new Label("Tabel Mekanik - " + user.getUsername());
+        header.setStyle("-fx-font-size: 15px; -fx-font-weight: bold;");
+        // --- Tabel user ---
+        TableView<Mekanik> table = new TableView<>();
+
+        TableColumn<Mekanik, String> colId = new TableColumn<>("ID");
+        colId.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().getMekanikID())));
+
+        TableColumn<Mekanik, String> colNama = new TableColumn<>("Nama");
+        colNama.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNama()));
+
+        TableColumn<Mekanik, String> colKendaraanId = new TableColumn<>("Kendaraan_Id");
+        colKendaraanId.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getAssignedKendaraanId()));
+
+        TableColumn<Mekanik, String> colStatus= new TableColumn<>("Status");
+        colKendaraanId.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getStatus().toString()));
+
+        table.getColumns().addAll(colId, colNama, colKendaraanId, colStatus);
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+
+        Runnable refresh = () -> {
+            Main.staticMekanikList = DataKaryawan.getAllMekanik();
+            table.setItems(FXCollections.observableArrayList(Main.staticMekanikList));
+        };
+        refresh.run();
+
+        // --- Form insert mekanik ---
+        TextField tfNama = new TextField();
+        tfNama.setPromptText("Nama mekanik");
+        TextField tfKendaraan = new TextField();
+        tfKendaraan.setPromptText("Kendaraan_Id");
+        Button btnTambah = new Button("Tambah Mekanik");
+
+        String standby = StatusMekanik.Standby.toString();
+        String istirahat = StatusMekanik.Istirahat.toString();
+        String assigned =StatusMekanik.Assigned.toString();
+
+        ChoiceBox<String> choiceBoxStatus = new ChoiceBox<>();
+        choiceBoxStatus.getItems().addAll(standby, istirahat, assigned);
+        choiceBoxStatus.setValue(standby);
+
+        Label status = new Label();
+
+        btnTambah.setOnAction(e -> {
+            String nama = tfNama.getText().trim();
+            String kendaraan = tfKendaraan.getText().trim();
+
+            if (nama.isEmpty() || kendaraan.isEmpty()) {
+                setStatus(status, "Nama dan kendaraan_id tidak boleh kosong.", false);
+                return;
+            }
+
+            DataKaryawan.insertMekanik(nama, kendaraan, StatusMekanik.valueOf(choiceBoxStatus.getValue()));
+
+            tfNama.clear();
+            tfKendaraan.clear();
+            choiceBoxStatus.setValue(standby);
+            setStatus(status, "Perintah Insert Mekanik dijalankan untuk '" + nama + "'.", true);
+        });
+
+        HBox form = new HBox(10, tfNama, tfKendaraan, choiceBoxStatus, btnTambah);
+        form.setAlignment(Pos.CENTER_LEFT);
+
+        // --- Tombol delete / refresh / logout ---
+        Button btnHapus = new Button("Hapus Mekanik Terpilih");
+        Button btnRefresh = new Button("Refresh");
+        Button btnMenu = new Button("Menu");
+
+        btnHapus.setOnAction(e -> {
+            Mekanik selected = table.getSelectionModel().getSelectedItem();
+            if (selected == null) {
+                setStatus(status, "Pilih mekanik di tabel terlebih dahulu.", false);
+                return;
+            }
+
+            Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
+                    "Hapus user '" + selected.getNama() + "'?", ButtonType.YES, ButtonType.NO);
+            confirm.setHeaderText(null);
+            confirm.showAndWait().ifPresent(btn -> {
+                if (btn == ButtonType.YES) {
+                    DataKaryawan.deleteMekanik(selected.getMekanikID());
+                    refresh.run();
+                    setStatus(status, "Perintah Delete Mekanik dijalankan untuk '" + selected.getNama() + "'.", true);
+                }
+            });
+        });
+
+        btnRefresh.setOnAction(e -> {
+            refresh.run();
+            setStatus(status, "Data user diperbarui.", true);
+        });
+
+        if(user.isAdmin())
+            btnMenu.setOnAction(e -> showAdmin(user));
+        else
+            btnMenu.setOnAction(e -> showPetugas(user));
+
+        HBox actions = new HBox(10, btnHapus, btnRefresh, btnMenu);
+        actions.setAlignment(Pos.CENTER_LEFT);
+
+        VBox bottom = new VBox(10, new Label("Insert Mekanik Baru:"), form, actions, status);
+        bottom.setPadding(new Insets(10, 0, 0, 0));
+
+        BorderPane root = new BorderPane();
+        root.setPadding(new Insets(15));
+        root.setTop(header);
+        BorderPane.setMargin(header, new Insets(0, 0, 10, 0));
+        root.setCenter(table);
+        root.setBottom(bottom);
+
+        stage.setScene(new Scene(root, 650, 480));
 
     }
 
-    private void setStatus(Label label, String text, boolean ok) {
-        label.setStyle(ok ? "-fx-text-fill: green;" : "-fx-text-fill: red;");
-        label.setText(text);
-    }
 }

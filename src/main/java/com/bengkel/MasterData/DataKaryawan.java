@@ -9,21 +9,15 @@ import java.util.List;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
+import com.bengkel.Class.Karyawan.Mekanik;
 import com.bengkel.Class.Karyawan.User;
+import com.bengkel.Enums.StatusMekanik;
 import com.bengkel.Utils.DBUtils;
 import com.bengkel.Main;
 import com.bengkel.Class.Karyawan.Admin;
 import com.bengkel.Class.Karyawan.Petugas;
 
 public class DataKaryawan {
-    
-    private static final SecureRandom RANDOM = new SecureRandom();
-
-    public static String generateRandomId() {
-        // Menghasilkan angka acak diformat menjadi 8 digit
-        int randomNumber = RANDOM.nextInt(100000000);
-        return String.format("%08d", randomNumber);
-    }
 
     public static List<User> getAllUsers() {
         List<User> daftarUser = new ArrayList<>();
@@ -59,6 +53,35 @@ public class DataKaryawan {
         return daftarUser;
     }
 
+    public static List<Mekanik> getAllMekanik() {
+        List<Mekanik> daftarMekanik = new ArrayList<>();
+        String sql = "SELECT id, nama, kendaraan_id, status FROM mekanik";
+
+        try (Connection conn = DBUtils.getConnection();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+
+            // Looping setiap baris hasil query database
+            while (rs.next()) {
+                String id = rs.getString("id");
+                String nama = rs.getString("nama");
+                String kendaraanId = rs.getString("kendaraan_id");
+                StatusMekanik status = StatusMekanik.valueOf(rs.getString("status"));
+
+                // Buat objek Mekanik baru dan masukkan ke list
+                Mekanik mekanik = new Mekanik(id, nama, kendaraanId, status);
+
+                daftarMekanik.add(mekanik);
+            }
+            System.out.println("[KaryawanDB] Berhasil memuat/memperbarui data mekanik dari database.");
+
+        } catch (SQLException e) {
+            System.out.println("[KaryawanDB Error] Gagal mengambil data mekanik: " + e.getMessage());
+        }
+
+        return daftarMekanik;
+    }
+
     public static void insertUser(String username, String password, boolean admin) {
     // Query untuk insert user baru
     String insertSql = "INSERT INTO users (id, username, password, admin) VALUES (?, ?, ?, ?)";
@@ -66,7 +89,7 @@ public class DataKaryawan {
         try (Connection conn = DBUtils.getConnection()) {
 
             try (PreparedStatement insertStmt = conn.prepareStatement(insertSql)) {
-                insertStmt.setString(1, generateRandomId());
+                insertStmt.setString(1, DBUtils.generateRandomId());
                 insertStmt.setString(2, username);
                 insertStmt.setString(3, password);
                 insertStmt.setBoolean(4, admin);
@@ -83,17 +106,23 @@ public class DataKaryawan {
         }
     }
 
-    public static void insertMekanik(String nama) {
-        String sql = "INSERT INTO mekanik (id, nama) VALUES (?, ?)";
+    public static void insertMekanik(String nama, String kendaraanId, StatusMekanik status) {
+        // Query untuk insert mekanik baru
+        String sql = "INSERT INTO mekanik (id, nama, kendaraan_id, status) VALUES (?, ?, ?, ?)";
 
         try (Connection conn = DBUtils.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             
-            pstmt.setString(1, generateRandomId());
+            pstmt.setString(1, DBUtils.generateRandomId());
             pstmt.setString(2, nama);
+            pstmt.setString(3, kendaraanId);
+            pstmt.setString(4, status.toString());
 
             pstmt.executeUpdate();
             System.out.println("[KaryawanDB] Data mekanik " + nama + " berhasil ditambahkan.");
+
+            // Update static list mekanik di Main
+            Main.staticMekanikList = getAllMekanik();
 
         } catch (SQLException e) {
             System.out.println("[KaryawanDB Error] Gagal insert data: " + e.getMessage());
@@ -109,12 +138,12 @@ public class DataKaryawan {
 
         try (Connection conn = DBUtils.getConnection();
             PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            
+
             pstmt.setString(1, inputUser);
             pstmt.setString(2, inputUser);
-            
+
             int barisTerhapus = pstmt.executeUpdate();
-            
+
             if (barisTerhapus > 0) {
                 System.out.println("[KaryawanDB] Berhasil menghapus user dengan ID/Nama: " + inputUser);
                 // Update static list users di Main
@@ -128,63 +157,28 @@ public class DataKaryawan {
         }
     }
 
-     public static void deleteMekanik(String idMekanik) {
-        String sql = "DELETE FROM mekanik WHERE id = ?";
+     public static void deleteMekanik(String inputMekanik) {
+        String sql = "DELETE FROM mekanik WHERE (id = ? OR nama = ?)";
 
         try (Connection conn = DBUtils.getConnection();
             PreparedStatement pstmt = conn.prepareStatement(sql)) {
             
-            pstmt.setString(1, idMekanik);
+            pstmt.setString(1, inputMekanik);
+            pstmt.setString(2, inputMekanik);
             
             int barisTerhapus = pstmt.executeUpdate();
             
             if (barisTerhapus > 0) {
-                System.out.println("[KaryawanDB] Berhasil menghapus mekanik dengan ID: " + idMekanik);
+                System.out.println("[KaryawanDB] Berhasil menghapus mekanik dengan ID/Nama: " + inputMekanik);
             } else {
-                System.out.println("[KaryawanDB] Data dengan ID tersebut tidak ditemukan.");
+                System.out.println("[KaryawanDB] Data dengan ID/Nama tersebut tidak ditemukan.");
             }
+
+            // Update static list mekanik di Main
+            Main.staticMekanikList = getAllMekanik();
 
         } catch (SQLException e) {
             System.out.println("[KaryawanDB Error] Gagal menghapus data: " + e.getMessage());
-        }
-    }
-
-    public static void tampilkanDataUsers() {
-        String sql = "SELECT * FROM users";
-
-        try (Connection conn = DBUtils.getConnection();
-            Statement stmt = conn.createStatement();
-            ResultSet rs = stmt.executeQuery(sql)) {
-            
-            System.out.println("\n----------- USERS LIST -----------");
-            while (rs.next()) {
-                System.out.println("Nama: " + rs.getString("nama"));
-                System.out.println("ID  : " + rs.getString("id"));
-                System.out.println("Pass: " + rs.getString("password"));
-                String aksesAdmin =  rs.getBoolean("admin") ? "TRUE" : "FALSE";
-                System.out.println("Admin Access: " + aksesAdmin);
-                System.out.println("----------------------------------");
-            }
-
-        } catch (SQLException e) {
-            System.out.println("[KaryawanDB Error] Error saat mengambil data: " + e.getMessage());
-        }
-    }
-
-    public static void tampilkanDataMekanik() {
-        String sql = "SELECT * FROM mekanik";
-
-        try (Connection conn = DBUtils.getConnection();
-            Statement stmt = conn.createStatement();
-            ResultSet rs = stmt.executeQuery(sql)) {
-            
-            while (rs.next()) {
-                System.out.println("Nama: " + rs.getString("nama"));
-                System.out.println("ID  : " + rs.getString("id"));
-            }
-
-        } catch (SQLException e) {
-            System.out.println("[KaryawanDB Error] Error saat mengambil data: " + e.getMessage());
         }
     }
 
