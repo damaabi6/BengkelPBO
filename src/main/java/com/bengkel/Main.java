@@ -9,10 +9,8 @@ import com.bengkel.Class.Karyawan.Mekanik;
 import com.bengkel.Class.Karyawan.Petugas;
 import com.bengkel.Class.Karyawan.User;
 import com.bengkel.Class.KendaraanPelanggan.Kendaraan;
-import com.bengkel.Class.KendaraanPelanggan.Pelanggan;
 import com.bengkel.MasterData.DataKaryawan;
 import com.bengkel.MasterData.DataKendaraanPelanggan;
-import com.bengkel.Utils.DBUtils;
 import com.bengkel.Utils.TextUtils;
 import javafx.application.Application;
 
@@ -24,7 +22,7 @@ public class Main {
     public static List<User> staticUsersList = new ArrayList<>();
     public static List<Mekanik> staticMekanikList = new ArrayList<>();
     public static List<Kendaraan> staticKendaraanList = new ArrayList<>();
-    public static List<Pelanggan> staticPelangganList = new ArrayList<>();
+    public static List<com.bengkel.Class.KendaraanPelanggan.Pelanggan> staticPelangganList = new ArrayList<>();
 
     public static void main(String[] args) {
 

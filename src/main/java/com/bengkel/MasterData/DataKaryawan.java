@@ -1,6 +1,5 @@
 package com.bengkel.MasterData;
 
-import java.security.SecureRandom;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.Statement;

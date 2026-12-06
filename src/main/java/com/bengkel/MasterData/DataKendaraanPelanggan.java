@@ -5,10 +5,7 @@ import com.bengkel.Class.Inventaris.SparepartMesin;
 import com.bengkel.Class.Karyawan.Admin;
 import com.bengkel.Class.Karyawan.Petugas;
 import com.bengkel.Class.Karyawan.User;
-import com.bengkel.Class.KendaraanPelanggan.Kendaraan;
-import com.bengkel.Class.KendaraanPelanggan.Mobil;
-import com.bengkel.Class.KendaraanPelanggan.Motor;
-import com.bengkel.Class.KendaraanPelanggan.Pelanggan;
+import com.bengkel.Class.KendaraanPelanggan.*;
 import com.bengkel.Enums.TipeSparepartMesin;
 import com.bengkel.Enums.TipeSparepartUmum;
 import com.bengkel.Main;
@@ -41,8 +38,9 @@ public class DataKendaraanPelanggan {
 
                 // Buat objek Kendaraan baru dan masukkan ke list
                 Kendaraan kendaraan = switch (jenis) {
-                    case "Motor" -> new Motor(pemilikId, mekanikId, tahun, model, merk);
-                    default -> new Mobil(pemilikId, mekanikId, tahun, model, merk);
+                    case JenisKendaraan.Motor -> new Motor(id, pemilikId, mekanikId, tahun, model, merk);
+                    case JenisKendaraan.Mobil -> new Mobil(id, pemilikId, mekanikId, tahun, model, merk);
+                    default -> new Mobil(id, pemilikId, mekanikId, tahun, model, merk);
                 };
 
                 daftarKendaraan.add(kendaraan);
@@ -93,7 +91,11 @@ public class DataKendaraanPelanggan {
             try (PreparedStatement insertStmt = conn.prepareStatement(insertSql)) {
                 insertStmt.setString(1, DBUtils.generateRandomId());
                 insertStmt.setString(2, pemilikId);
-                insertStmt.setString(3, mekanikId);
+                if (mekanikId == null || mekanikId.isBlank()) {
+                   insertStmt.setNull(3, Types.VARCHAR); // butuh kolom nullable
+                } else {
+                   insertStmt.setString(3, mekanikId);
+                }
                 insertStmt.setString(4, jenis);
                 insertStmt.setString(5, tahun);
                 insertStmt.setString(6, model);
@@ -107,12 +109,18 @@ public class DataKendaraanPelanggan {
             }
 
         } catch (SQLException e) {
-            System.out.println("[KendaraanDB Error] Gagal insert data kendaraan: " + e.getMessage());
+            String state = e.getSQLState();
+            if (state != null && state.startsWith("23")) {
+                System.out.println("[KendaraanDB Error] Pemilik/mekanik tidak ditemukan atau data duplikat: "
+                        + e.getMessage());
+            } else {
+                System.out.println("[KendaraanDB Error] Gagal insert data kendaraan: " + e.getMessage());
+            }
         }
     }
 
     public static void insertPelanggan(String nama, boolean isMember) {
-        // Query untuk insert kendaraan baru
+        // Query untuk insert pelanggan baru
         String insertSql = "INSERT INTO pelanggan (id, nama, is_member) " +
                 "VALUES (?, ?, ?)";
 
@@ -127,11 +135,55 @@ public class DataKendaraanPelanggan {
                 System.out.println("[PelangganDB] Data pelanggan " + nama + " berhasil ditambahkan.");
 
                 // Update static list kendaraan di Main
-                Main.staticKendaraanList = getAllKendaraan();
+                Main.staticPelangganList = getAllPelanggan();
             }
 
         } catch (SQLException e) {
             System.out.println("[PelangganDB Error] Gagal insert data pelanggan: " + e.getMessage());
+        }
+    }
+
+    public  static void deleteKendaraan(String id) {
+        String sql = "DELETE FROM kendaraan WHERE (id = ?)";
+
+        try (Connection conn = DBUtils.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, id);
+            int barisTerhapus = pstmt.executeUpdate();
+
+            if (barisTerhapus > 0) {
+                System.out.println("[KendaraanDB] Berhasil menghapus kendaraan dengan ID: " + id);
+                // Update static list pelanggan di Main
+                Main.staticPelangganList = getAllPelanggan();
+            } else {
+                System.out.println("[KendaraanDB] Data dengan ID tersebut tidak ditemukan.");
+            }
+
+        } catch (SQLException e) {
+            System.out.println("[KendaraanDB Error] Gagal menghapus data: " + e.getMessage());
+        }
+    }
+
+    public static void deletePelanggan(String id) {
+        String sql = "DELETE FROM pelanggan WHERE (id = ?)";
+
+        try (Connection conn = DBUtils.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, id);
+            int barisTerhapus = pstmt.executeUpdate();
+
+            if (barisTerhapus > 0) {
+                System.out.println("[PelangganDB] Berhasil menghapus pelanggan dengan ID: " + id);
+                // Update static list pelanggan di Main
+                Main.staticPelangganList = getAllPelanggan();
+            } else {
+                System.out.println("[PelangganDB] Data dengan ID tersebut tidak ditemukan.");
+            }
+
+        } catch (SQLException e) {
+            System.out.println("[PelangganDB Error] Gagal menghapus data: " + e.getMessage());
         }
     }
 }

@@ -4,16 +4,13 @@ import com.bengkel.Class.Bermesin;
 import com.bengkel.Class.Inventaris.Sparepart;
 
 public class Mobil extends Kendaraan implements Bermesin {
-    private final static String JENIS = "Mobil";
 
-    public Mobil(String pemilikId, String mekanikId, String tahun, String model, String merk) {
-        super(pemilikId, mekanikId, tahun, model, merk);
+    public Mobil(String id, String pemilikId, String mekanikId, String tahun, String model, String merk) {
+        super(id, pemilikId, mekanikId, tahun, model, merk);
     }
 
     @Override
-    public String jenis() {
-        return JENIS;
-    }
+    public String jenis() {return JenisKendaraan.Mobil;}
 
     @Override
     public double nextServiceDate() { return 0; }

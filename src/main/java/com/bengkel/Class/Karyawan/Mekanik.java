@@ -3,19 +3,19 @@ package com.bengkel.Class.Karyawan;
 import com.bengkel.Enums.StatusMekanik;
 
 public class Mekanik {
-    private String mekanikID;
+    private String id;
     private String nama;
     private String assignedKendaraanId;
     private StatusMekanik status;
 
     public Mekanik(String id, String nama, String kendaraanID, StatusMekanik status) {
-        this.mekanikID = id;
+        this.id = id;
         this.nama = nama;
         this.assignedKendaraanId = kendaraanID;
         this.status = status;
     }
 
-    public String getMekanikID() {return mekanikID;}
+    public String getId() {return id;}
 
     public String getNama() {return nama;}
 
