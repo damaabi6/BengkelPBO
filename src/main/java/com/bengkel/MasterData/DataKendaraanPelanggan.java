@@ -1,26 +1,19 @@
 package com.bengkel.MasterData;
 
-import com.bengkel.Class.Inventaris.Sparepart;
-import com.bengkel.Class.Inventaris.SparepartMesin;
-import com.bengkel.Class.Karyawan.Admin;
-import com.bengkel.Class.Karyawan.Petugas;
-import com.bengkel.Class.Karyawan.User;
 import com.bengkel.Class.KendaraanPelanggan.*;
-import com.bengkel.Enums.TipeSparepartMesin;
-import com.bengkel.Enums.TipeSparepartUmum;
+import com.bengkel.Enums.StatusKendaraan;
 import com.bengkel.Main;
 import com.bengkel.Utils.DBUtils;
 
 import java.sql.*;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 public class DataKendaraanPelanggan {
 
     public static List<Kendaraan> getAllKendaraan() {
         List<Kendaraan> daftarKendaraan = new ArrayList<>();
-        String sql = "SELECT id, pemilik_id, mekanik_id, jenis, tahun, model, merk FROM kendaraan";
+        String sql = "SELECT id, pemilik_id, mekanik_id, jenis, tahun, model, merk, status, cc FROM kendaraan";
 
         try (Connection conn = DBUtils.getConnection();
              Statement stmt = conn.createStatement();
@@ -35,12 +28,14 @@ public class DataKendaraanPelanggan {
                 String tahun = rs.getString("tahun");
                 String model = rs.getString("model");
                 String merk = rs.getString("merk");
-
+                StatusKendaraan status = StatusKendaraan.valueOf(rs.getString("status"));
+                int cc = rs.getInt("cc");
                 // Buat objek Kendaraan baru dan masukkan ke list
                 Kendaraan kendaraan = switch (jenis) {
-                    case JenisKendaraan.Motor -> new Motor(id, pemilikId, mekanikId, tahun, model, merk);
-                    case JenisKendaraan.Mobil -> new Mobil(id, pemilikId, mekanikId, tahun, model, merk);
-                    default -> new Mobil(id, pemilikId, mekanikId, tahun, model, merk);
+                    case JenisKendaraan.Motor -> new Motor(id, pemilikId, mekanikId, tahun, model, merk, status, cc);
+                    case JenisKendaraan.Mobil -> new Mobil(id, pemilikId, mekanikId, tahun, model, merk, status, cc);
+                    case JenisKendaraan.Sepeda -> new Sepeda(id, pemilikId, mekanikId, tahun, model, merk, status);
+                    default -> new Mobil(id, pemilikId, mekanikId, tahun, model, merk, status, cc);
                 };
 
                 daftarKendaraan.add(kendaraan);
@@ -81,10 +76,10 @@ public class DataKendaraanPelanggan {
         return daftarPelanggan;
     }
 
-    public static void insertKendaraan(String pemilikId, String mekanikId, String jenis, String tahun, String model, String merk) {
+    public static boolean insertKendaraan(String pemilikId, String mekanikId, String jenis, String tahun, String model, String merk, StatusKendaraan status, int cc) {
         // Query untuk insert kendaraan baru
-        String insertSql = "INSERT INTO kendaraan (id, pemilik_id, mekanik_id, jenis, tahun, model, merk) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?)";
+        String insertSql = "INSERT INTO kendaraan (id, pemilik_id, mekanik_id, jenis, tahun, model, merk, status, cc) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = DBUtils.getConnection()) {
 
@@ -100,22 +95,18 @@ public class DataKendaraanPelanggan {
                 insertStmt.setString(5, tahun);
                 insertStmt.setString(6, model);
                 insertStmt.setString(7, merk);
+                insertStmt.setString(8, status.toString());
+                insertStmt.setInt(9, cc);
 
                 insertStmt.executeUpdate();
                 System.out.println("[KendaraanDB] Data " + jenis + " " + model + " berhasil ditambahkan.");
 
-                // Update static list kendaraan di Main
-                Main.staticKendaraanList = getAllKendaraan();
+                return true;
             }
 
         } catch (SQLException e) {
-            String state = e.getSQLState();
-            if (state != null && state.startsWith("23")) {
-                System.out.println("[KendaraanDB Error] Pemilik/mekanik tidak ditemukan atau data duplikat: "
-                        + e.getMessage());
-            } else {
-                System.out.println("[KendaraanDB Error] Gagal insert data kendaraan: " + e.getMessage());
-            }
+            System.out.println("[KendaraanDB Error] Gagal insert data kendaraan: " + e.getMessage());
+            return false;
         }
     }
 
@@ -143,7 +134,23 @@ public class DataKendaraanPelanggan {
         }
     }
 
-    public  static void deleteKendaraan(String id) {
+    public static Pelanggan getpelangganById(String pelanggan_id) {
+        for (Pelanggan pelanggan : Main.staticPelangganList) {
+            if (pelanggan.getId().equals(pelanggan_id))
+                return pelanggan;
+        }
+        return null;
+    }
+
+    public static Kendaraan getKendaraanById(String kendaraan_id) {
+        for (Kendaraan kendaraan : Main.staticKendaraanList) {
+            if (kendaraan.getId().equals(kendaraan_id))
+                return kendaraan;
+        }
+        return null;
+    }
+
+    public static boolean deleteKendaraan(String id) {
         String sql = "DELETE FROM kendaraan WHERE (id = ?)";
 
         try (Connection conn = DBUtils.getConnection();
@@ -154,14 +161,15 @@ public class DataKendaraanPelanggan {
 
             if (barisTerhapus > 0) {
                 System.out.println("[KendaraanDB] Berhasil menghapus kendaraan dengan ID: " + id);
-                // Update static list pelanggan di Main
-                Main.staticPelangganList = getAllPelanggan();
+                return true;
             } else {
                 System.out.println("[KendaraanDB] Data dengan ID tersebut tidak ditemukan.");
+                return false;
             }
 
         } catch (SQLException e) {
             System.out.println("[KendaraanDB Error] Gagal menghapus data: " + e.getMessage());
+            return false;
         }
     }
 

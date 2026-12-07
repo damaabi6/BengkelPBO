@@ -14,7 +14,7 @@ public class DBUtils {
 
     private static final SecureRandom RANDOM = new SecureRandom();
     public static String generateRandomId() {
-        // Menghasilkan angka acak diformat menjadi 8 digit
+        // angka acak diformat menjadi 8 digit
         int randomNumber = RANDOM.nextInt(100000000);
         return String.format("%08d", randomNumber);
     }

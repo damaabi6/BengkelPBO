@@ -4,11 +4,14 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.bengkel.Class.InventarisTransaksi.Sparepart;
 import com.bengkel.Class.Karyawan.Admin;
 import com.bengkel.Class.Karyawan.Mekanik;
 import com.bengkel.Class.Karyawan.Petugas;
 import com.bengkel.Class.Karyawan.User;
 import com.bengkel.Class.KendaraanPelanggan.Kendaraan;
+import com.bengkel.Class.KendaraanPelanggan.Pelanggan;
+import com.bengkel.MasterData.DataInventaris;
 import com.bengkel.MasterData.DataKaryawan;
 import com.bengkel.MasterData.DataKendaraanPelanggan;
 import com.bengkel.Utils.TextUtils;
@@ -22,15 +25,17 @@ public class Main {
     public static List<User> staticUsersList = new ArrayList<>();
     public static List<Mekanik> staticMekanikList = new ArrayList<>();
     public static List<Kendaraan> staticKendaraanList = new ArrayList<>();
-    public static List<com.bengkel.Class.KendaraanPelanggan.Pelanggan> staticPelangganList = new ArrayList<>();
+    public static List<Pelanggan> staticPelangganList = new ArrayList<>();
+    public static List<Sparepart> staticSparepartList = new ArrayList<>();
 
     public static void main(String[] args) {
 
-        // Jangan dihapus, membaca data dari DB
+        // Jangan dihapus, baca data dari DB
         staticUsersList = DataKaryawan.getAllUsers();
         staticMekanikList = DataKaryawan.getAllMekanik();
         staticKendaraanList = DataKendaraanPelanggan.getAllKendaraan();
         staticPelangganList = DataKendaraanPelanggan.getAllPelanggan();
+        staticSparepartList = DataInventaris.getAllSparepart();
         Application.launch(MainApp.class, args);
     }
 

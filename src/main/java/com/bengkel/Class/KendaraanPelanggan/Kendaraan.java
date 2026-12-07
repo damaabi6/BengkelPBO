@@ -1,9 +1,6 @@
 package com.bengkel.Class.KendaraanPelanggan;
 
-import com.bengkel.Class.Inventaris.Sparepart;
-
-import java.util.ArrayList;
-import java.util.List;
+import com.bengkel.Enums.StatusKendaraan;
 
 public abstract class Kendaraan {
     private String id;
@@ -12,14 +9,16 @@ public abstract class Kendaraan {
     private String tahun;
     private String model;
     private String merk;
+    private StatusKendaraan status;
 
-    protected Kendaraan(String id, String pemilikId, String mekanikId, String tahun, String model, String merk) {
+    protected Kendaraan(String id, String pemilikId, String mekanikId, String tahun, String model, String merk, StatusKendaraan status) {
         this.id = id;
         this.pemilikId = pemilikId;
         this.mekanikId = mekanikId;
         this.tahun = tahun;
         this.model = model;
         this.merk = merk;
+        this.status = status;
     }
 
     public String getId() {return id;}
@@ -34,6 +33,9 @@ public abstract class Kendaraan {
 
     public String getMerk() {return merk;}
 
+    public StatusKendaraan getStatus() {return status;}
 
     public abstract String jenis();
+
+    public abstract double biayaServis(int[] sparepartNeededID, Boolean member);
 }

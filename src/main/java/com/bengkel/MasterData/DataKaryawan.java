@@ -54,7 +54,7 @@ public class DataKaryawan {
 
     public static List<Mekanik> getAllMekanik() {
         List<Mekanik> daftarMekanik = new ArrayList<>();
-        String sql = "SELECT id, nama, kendaraan_id, status FROM mekanik";
+        String sql = "SELECT id, nama, status FROM mekanik";
 
         try (Connection conn = DBUtils.getConnection();
              Statement stmt = conn.createStatement();
@@ -64,11 +64,10 @@ public class DataKaryawan {
             while (rs.next()) {
                 String id = rs.getString("id");
                 String nama = rs.getString("nama");
-                String kendaraanId = rs.getString("kendaraan_id");
                 StatusMekanik status = StatusMekanik.valueOf(rs.getString("status"));
 
                 // Buat objek Mekanik baru dan masukkan ke list
-                Mekanik mekanik = new Mekanik(id, nama, kendaraanId, status);
+                Mekanik mekanik = new Mekanik(id, nama, status);
 
                 daftarMekanik.add(mekanik);
             }
@@ -105,17 +104,16 @@ public class DataKaryawan {
         }
     }
 
-    public static void insertMekanik(String nama, String kendaraanId, StatusMekanik status) {
+    public static void insertMekanik(String nama) {
         // Query untuk insert mekanik baru
-        String sql = "INSERT INTO mekanik (id, nama, kendaraan_id, status) VALUES (?, ?, ?, ?)";
+        String sql = "INSERT INTO mekanik (id, nama, status) VALUES (?, ?, ?)";
 
         try (Connection conn = DBUtils.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             
             pstmt.setString(1, DBUtils.generateRandomId());
             pstmt.setString(2, nama);
-            pstmt.setString(3, kendaraanId);
-            pstmt.setString(4, status.toString());
+            pstmt.setString(3, StatusMekanik.Standby.toString());
 
             pstmt.executeUpdate();
             System.out.println("[KaryawanDB] Data mekanik " + nama + " berhasil ditambahkan.");
@@ -128,10 +126,36 @@ public class DataKaryawan {
         }
     }
 
-    public static void deleteUser(String inputUser) {
+    public static boolean updateStatusMekanik(Mekanik mekanik, StatusMekanik status) {
+        String sql = "UPDATE mekanik SET status = ? WHERE id = ?";
+        try (Connection conn = DBUtils.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, status.toString());
+            pstmt.setString(2, mekanik.getId());
+
+            pstmt.executeUpdate();
+            System.out.println("[KaryawanDB] Status mekanik " + mekanik.getNama() + " berhasil diupdate.");
+            return true;
+
+        } catch (SQLException e) {
+            System.out.println("[KaryawanDB Error] Gagal update status: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public static Mekanik getMekanikById(String mekanik_id) {
+        for (Mekanik mekanik : Main.staticMekanikList) {
+            if (mekanik.getId().equals(mekanik_id))
+                return mekanik;
+        }
+        return null;
+    }
+
+    public static boolean deleteUser(String inputUser) {
         if(inputUser.equals("Admin1")) {
             System.out.println("[KaryawanDB Error] User 'Admin1' tidak dapat dihapus");
-            return;
+            return false;
         }
         String sql = "DELETE FROM users WHERE (id = ? OR username = ?)";
 
@@ -145,18 +169,19 @@ public class DataKaryawan {
 
             if (barisTerhapus > 0) {
                 System.out.println("[KaryawanDB] Berhasil menghapus user dengan ID/Nama: " + inputUser);
-                // Update static list users di Main
-                Main.staticUsersList = getAllUsers();
+                return true;
             } else {
                 System.out.println("[KaryawanDB] Data dengan ID/Nama tersebut tidak ditemukan.");
+                return false;
             }
 
         } catch (SQLException e) {
             System.out.println("[KaryawanDB Error] Gagal menghapus data: " + e.getMessage());
+            return false;
         }
     }
 
-     public static void deleteMekanik(String inputMekanik) {
+     public static boolean deleteMekanik(String inputMekanik) {
         String sql = "DELETE FROM mekanik WHERE (id = ? OR nama = ?)";
 
         try (Connection conn = DBUtils.getConnection();
@@ -169,15 +194,15 @@ public class DataKaryawan {
             
             if (barisTerhapus > 0) {
                 System.out.println("[KaryawanDB] Berhasil menghapus mekanik dengan ID/Nama: " + inputMekanik);
+                return true;
             } else {
                 System.out.println("[KaryawanDB] Data dengan ID/Nama tersebut tidak ditemukan.");
+                return false;
             }
-
-            // Update static list mekanik di Main
-            Main.staticMekanikList = getAllMekanik();
 
         } catch (SQLException e) {
             System.out.println("[KaryawanDB Error] Gagal menghapus data: " + e.getMessage());
+            return false;
         }
     }
 
