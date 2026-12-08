@@ -8,15 +8,19 @@ public class RiwayatServis {
     private String mekanikId;
     private String tanggalMasuk;
     private String tanggalSelesai;
-    private int riwayatInventarisId;
+    private String detailStrukHeader;
+    private String detailStrukCenter;
+    private String detailStrukFooter;
 
-    public RiwayatServis(int id, String kendaraanId, String mekanikId, String tanggalMasuk, String tanggalSelesai, int riwayatInventarisId) {
+    public RiwayatServis(int id, String kendaraanId, String mekanikId, String tanggalMasuk, String tanggalSelesai, String detailStrukHeader, String detailStrukCenter, String detailStrukFooter) {
         this.id = id;
         this.kendaraanId = kendaraanId;
         this.mekanikId = mekanikId;
         this.tanggalMasuk = tanggalMasuk;
         this.tanggalSelesai = tanggalSelesai;
-        this.riwayatInventarisId = riwayatInventarisId;
+        this.detailStrukHeader = detailStrukHeader;
+        this.detailStrukCenter = detailStrukCenter;
+        this.detailStrukFooter = detailStrukFooter;
     }
 
     public int getId() {
@@ -39,7 +43,15 @@ public class RiwayatServis {
         return tanggalSelesai;
     }
 
-    public int getRiwayatInventarisId() {
-        return riwayatInventarisId;
+    public String getDetailStrukHeader() {
+        return detailStrukHeader;
+    }
+
+    public String getDetailStrukCenter() {
+        return detailStrukCenter;
+    }
+
+    public String getDetailStrukFooter() {
+        return detailStrukFooter;
     }
 }

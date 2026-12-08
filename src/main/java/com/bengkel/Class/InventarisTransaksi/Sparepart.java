@@ -29,6 +29,10 @@ public class Sparepart {
         return hargaJual;
     }
 
+    public TipeSparepart getTipe() {
+        return tipe;
+    }
+
     public int getStok() {
         return stok;
     }

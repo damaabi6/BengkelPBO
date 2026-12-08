@@ -4,6 +4,7 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.bengkel.Class.InventarisTransaksi.RiwayatServis;
 import com.bengkel.Class.InventarisTransaksi.Sparepart;
 import com.bengkel.Class.Karyawan.Admin;
 import com.bengkel.Class.Karyawan.Mekanik;
@@ -14,6 +15,7 @@ import com.bengkel.Class.KendaraanPelanggan.Pelanggan;
 import com.bengkel.MasterData.DataInventaris;
 import com.bengkel.MasterData.DataKaryawan;
 import com.bengkel.MasterData.DataKendaraanPelanggan;
+import com.bengkel.MasterData.DataTransaksi;
 import com.bengkel.Utils.TextUtils;
 import javafx.application.Application;
 
@@ -27,6 +29,7 @@ public class Main {
     public static List<Kendaraan> staticKendaraanList = new ArrayList<>();
     public static List<Pelanggan> staticPelangganList = new ArrayList<>();
     public static List<Sparepart> staticSparepartList = new ArrayList<>();
+    public static List<RiwayatServis> staticRiwayatServisList = new ArrayList<>();
 
     public static void main(String[] args) {
 
@@ -36,6 +39,7 @@ public class Main {
         staticKendaraanList = DataKendaraanPelanggan.getAllKendaraan();
         staticPelangganList = DataKendaraanPelanggan.getAllPelanggan();
         staticSparepartList = DataInventaris.getAllSparepart();
+        staticRiwayatServisList = DataTransaksi.getAllRiwayatService();
         Application.launch(MainApp.class, args);
     }
 

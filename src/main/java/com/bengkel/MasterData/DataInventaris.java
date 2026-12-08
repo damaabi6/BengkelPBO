@@ -1,5 +1,6 @@
 package com.bengkel.MasterData;
 
+import com.bengkel.Class.InventarisTransaksi.RiwayatServis;
 import com.bengkel.Class.InventarisTransaksi.Sparepart;
 import com.bengkel.Enums.TipeSparepart;
 import com.bengkel.Main;
@@ -47,14 +48,6 @@ public class DataInventaris {
         return null;
     }
 
-    public static double getHargaJual(int id) {
-        for (Sparepart i : Main.staticSparepartList) {
-            if (i.getId() == id)
-                return i.getHargaJual();
-        }
-        return 0;
-    }
-
     public static boolean modifyStokSparepart(int id, int modifier) {
         String sql = "UPDATE inventaris SET stok = stok + ? WHERE id = ? AND stok + ? >= 0"; // kondisi AND agar hasil stok tidak dibawah 0
         try (Connection conn = DBUtils.getConnection();
@@ -76,21 +69,4 @@ public class DataInventaris {
         }
     }
 
-    public static boolean insertRiwayatInventaris(String tanggal, TipeSparepart sparepart, int perubahan) {
-        String sql = "INSERT INTO riwayat_inventaris (tanggal, sparepart, perubahan) VALUES (?, ?, ?)";
-        try (Connection conn = DBUtils.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
-
-            pstmt.setString(1, tanggal);
-            pstmt.setString(2, sparepart.toString());
-            pstmt.setInt(3, perubahan);
-
-            pstmt.executeUpdate();
-            System.out.println("[InventarisDB] Data riwayat " + sparepart + " berhasil ditambahkan.");
-            return true;
-        } catch (SQLException e) {
-            System.out.println("[InventarisDB Error] Gagal insert data: " + e.getMessage());
-            return false;
-        }
-    }
 }

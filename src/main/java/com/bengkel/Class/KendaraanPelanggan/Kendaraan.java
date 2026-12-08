@@ -1,5 +1,6 @@
 package com.bengkel.Class.KendaraanPelanggan;
 
+import com.bengkel.Class.InventarisTransaksi.Sparepart;
 import com.bengkel.Enums.StatusKendaraan;
 
 public abstract class Kendaraan {
@@ -37,5 +38,5 @@ public abstract class Kendaraan {
 
     public abstract String jenis();
 
-    public abstract double biayaServis(int[] sparepartNeededID, Boolean member);
+    public abstract double biayaServis(Sparepart[] spareParts, Boolean member);
 }

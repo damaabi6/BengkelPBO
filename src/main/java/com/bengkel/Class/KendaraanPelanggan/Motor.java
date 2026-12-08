@@ -1,6 +1,7 @@
 package com.bengkel.Class.KendaraanPelanggan;
 
 import com.bengkel.Class.Bermesin;
+import com.bengkel.Class.InventarisTransaksi.Sparepart;
 import com.bengkel.Enums.StatusKendaraan;
 import com.bengkel.MasterData.DataInventaris;
 
@@ -23,13 +24,13 @@ public class Motor extends Kendaraan implements Bermesin {
     public int CCMesin() { return cc; }
 
     @Override
-    public double biayaServis(int[] sparepartNeededID, Boolean member) {
+    public double biayaServis(Sparepart[] spareParts, Boolean member) {
         double multDiskon = 1.0 - (member ? DISKON_MEMBER : 0);
         double biayaSparepart = 0;
-        for (int i : sparepartNeededID) {
-            biayaSparepart += DataInventaris.getHargaJual(i);
+        for (Sparepart sp : spareParts) {
+            biayaSparepart += sp.getHargaJual();
         }
-        double biayaJasa = (HITUNGAN_CC * multDiskon) * cc;
-        return biayaSparepart + biayaJasa;
+        double biayaJasa = HITUNGAN_CC * cc;
+        return (biayaSparepart + biayaJasa) * multDiskon;
     }
 }

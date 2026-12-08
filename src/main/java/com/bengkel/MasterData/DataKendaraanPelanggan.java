@@ -1,7 +1,9 @@
 package com.bengkel.MasterData;
 
+import com.bengkel.Class.Karyawan.Mekanik;
 import com.bengkel.Class.KendaraanPelanggan.*;
 import com.bengkel.Enums.StatusKendaraan;
+import com.bengkel.Enums.StatusMekanik;
 import com.bengkel.Main;
 import com.bengkel.Utils.DBUtils;
 
@@ -76,27 +78,22 @@ public class DataKendaraanPelanggan {
         return daftarPelanggan;
     }
 
-    public static boolean insertKendaraan(String pemilikId, String mekanikId, String jenis, String tahun, String model, String merk, StatusKendaraan status, int cc) {
+    public static boolean insertKendaraan(String pemilikId, String jenis, String tahun, String model, String merk, StatusKendaraan status, int cc) {
         // Query untuk insert kendaraan baru
-        String insertSql = "INSERT INTO kendaraan (id, pemilik_id, mekanik_id, jenis, tahun, model, merk, status, cc) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String insertSql = "INSERT INTO kendaraan (id, pemilik_id, jenis, tahun, model, merk, status, cc) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = DBUtils.getConnection()) {
 
             try (PreparedStatement insertStmt = conn.prepareStatement(insertSql)) {
                 insertStmt.setString(1, DBUtils.generateRandomId());
                 insertStmt.setString(2, pemilikId);
-                if (mekanikId == null || mekanikId.isBlank()) {
-                   insertStmt.setNull(3, Types.VARCHAR); // butuh kolom nullable
-                } else {
-                   insertStmt.setString(3, mekanikId);
-                }
-                insertStmt.setString(4, jenis);
-                insertStmt.setString(5, tahun);
-                insertStmt.setString(6, model);
-                insertStmt.setString(7, merk);
-                insertStmt.setString(8, status.toString());
-                insertStmt.setInt(9, cc);
+                insertStmt.setString(3, jenis);
+                insertStmt.setString(4, tahun);
+                insertStmt.setString(5, model);
+                insertStmt.setString(6, merk);
+                insertStmt.setString(7, status.toString());
+                insertStmt.setInt(8, cc);
 
                 insertStmt.executeUpdate();
                 System.out.println("[KendaraanDB] Data " + jenis + " " + model + " berhasil ditambahkan.");
@@ -106,6 +103,24 @@ public class DataKendaraanPelanggan {
 
         } catch (SQLException e) {
             System.out.println("[KendaraanDB Error] Gagal insert data kendaraan: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public static boolean updateStatusKendaraan(Kendaraan kendaraan, StatusKendaraan status) {
+        String sql = "UPDATE kendaraan SET status = ? WHERE id = ?";
+        try (Connection conn = DBUtils.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, status.toString());
+            pstmt.setString(2, kendaraan.getId());
+
+            pstmt.executeUpdate();
+            System.out.println("[KaryawanDB] Status kendaraan berhasil diupdate.");
+            return true;
+
+        } catch (SQLException e) {
+            System.out.println("[KaryawanDB Error] Gagal update status: " + e.getMessage());
             return false;
         }
     }

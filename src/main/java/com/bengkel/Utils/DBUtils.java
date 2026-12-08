@@ -23,6 +23,8 @@ public class DBUtils {
         File dbFile = new File(System.getProperty("user.dir"), "databaseBengkel.db");
         String url = "jdbc:sqlite:" + dbFile.getAbsolutePath();
 
+        System.out.println(url);
+
         Connection conn = DriverManager.getConnection(url);
         try (Statement stmt = conn.createStatement()) {
             stmt.execute("PRAGMA foreign_keys = ON;");

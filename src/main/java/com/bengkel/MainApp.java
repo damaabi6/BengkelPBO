@@ -1,6 +1,8 @@
 package com.bengkel;
 
 import com.bengkel.Class.Bermesin;
+import com.bengkel.Class.InventarisTransaksi.RiwayatServis;
+import com.bengkel.Class.InventarisTransaksi.Sparepart;
 import com.bengkel.Class.Karyawan.Mekanik;
 import com.bengkel.Class.Karyawan.User;
 import com.bengkel.Class.KendaraanPelanggan.JenisKendaraan;
@@ -8,12 +10,14 @@ import com.bengkel.Class.KendaraanPelanggan.Kendaraan;
 import com.bengkel.Class.KendaraanPelanggan.Pelanggan;
 import com.bengkel.Enums.StatusKendaraan;
 import com.bengkel.Enums.StatusMekanik;
+import com.bengkel.MasterData.DataInventaris;
 import com.bengkel.MasterData.DataKaryawan;
 import com.bengkel.MasterData.DataKendaraanPelanggan;
 import com.bengkel.MasterData.DataTransaksi;
 import javafx.application.Application;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -26,6 +30,8 @@ import javafx.scene.layout.*;
 import javafx.stage.Stage;
 import javafx.util.StringConverter;
 import java.time.Year;
+import java.util.ArrayList;
+import java.util.List;
 
 public class MainApp extends Application {
 
@@ -102,17 +108,22 @@ public class MainApp extends Application {
         Button btnTabelMekanik = new Button("Tabel Mekanik");
         Button btnTabelPelanggan = new Button("Tabel Pelanggan");
         Button btnTabelKendaraan = new Button("Tabel Kendaraan");
+        Button btnTabelRiwayat = new Button("Tabel Riwayat");
+        Button btnTabelInventaris = new Button("Tabel Inventaris");
         Button btnLogout = new Button("Logout");
+
         btnLogout.setOnAction(e -> showLogin());
         btnTabelMekanik.setOnAction(e -> showTabelMekanik(user));
         btnTabelPelanggan.setOnAction(e -> showTabelPelanggan(user));
         btnTabelKendaraan.setOnAction(e -> ShowTabelKendaraan(user));
+        btnTabelRiwayat.setOnAction(e -> showTabelRiwayatServis(user));
+        btnTabelInventaris.setOnAction(e -> showTabelInventaris(user));
 
-        VBox root = new VBox(15, info, btnTabelMekanik, btnTabelPelanggan, btnTabelKendaraan, btnLogout);
+        VBox root = new VBox(15, info, btnTabelMekanik, btnTabelPelanggan, btnTabelKendaraan, btnTabelRiwayat, btnTabelInventaris, btnLogout);
         root.setPadding(new Insets(25));
         root.setAlignment(Pos.CENTER);
 
-        stage.setScene(new Scene(root, 450, 250));
+        stage.setScene(new Scene(root, 500, 550));
     }
 
     // ===================== MENU ADMIN =====================
@@ -124,27 +135,29 @@ public class MainApp extends Application {
         Button btnTabelMekanik = new Button("Tabel Mekanik");
         Button btnTabelPelanggan = new Button("Tabel Pelanggan");
         Button btnTabelKendaraan = new Button("Tabel Kendaraan");
+        Button btnTabelRiwayat = new Button("Tabel Riwayat");
+        Button btnTabelInventaris = new Button("Tabel Inventaris");
         Button btnLogout = new Button("Logout");
-        Label status = new Label();
 
         btnTabelUsers.setOnAction(e -> ShowTabelUsers(admin));
         btnTabelMekanik.setOnAction(e -> showTabelMekanik(admin));
         btnTabelPelanggan.setOnAction(e -> showTabelPelanggan(admin));
         btnTabelKendaraan.setOnAction(e -> ShowTabelKendaraan(admin));
+        btnTabelRiwayat.setOnAction(e -> showTabelRiwayatServis(admin));
+        btnTabelInventaris.setOnAction(e -> showTabelInventaris(admin));
         btnLogout.setOnAction(e -> showLogin());
 
-        VBox actions = new VBox(10, header, btnTabelUsers, btnTabelMekanik, btnTabelPelanggan, btnTabelKendaraan, btnLogout, status);
+        VBox actions = new VBox(10, header, btnTabelUsers, btnTabelMekanik, btnTabelPelanggan, btnTabelKendaraan, btnTabelRiwayat, btnTabelInventaris, btnLogout);
         actions.setPadding(new Insets(10, 0, 0, 0));
         actions.setAlignment(Pos.CENTER);
 
-        stage.setScene(new Scene(actions, 400, 280));
+        stage.setScene(new Scene(actions, 500, 550));
     }
 
     private void ShowTabelUsers(User admin) {
         Label header = new Label("Tabel Users - " + admin.getUsername());
         header.setStyle("-fx-font-size: 15px; -fx-font-weight: bold;");
 
-        // --- Tabel user ---
         TableView<User> table = new TableView<>();
 
         TableColumn<User, String> colId = new TableColumn<>("ID");
@@ -165,7 +178,6 @@ public class MainApp extends Application {
         };
         refresh.run();
 
-        // --- Form insert user ---
         TextField tfNama = new TextField();
         tfNama.setPromptText("Nama user");
         PasswordField pfPass = new PasswordField();
@@ -196,7 +208,6 @@ public class MainApp extends Application {
         HBox form = new HBox(10, tfNama, pfPass, cbAdmin, btnTambah);
         form.setAlignment(Pos.CENTER_LEFT);
 
-        // --- Tombol delete / refresh / logout ---
         Button btnHapus = new Button("Hapus User Terpilih");
         Button btnRefresh = new Button("Refresh");
         Button btnMenu = new Button("Menu");
@@ -258,7 +269,6 @@ public class MainApp extends Application {
         Label header = new Label("Tabel Mekanik - " + user.getUsername());
         header.setStyle("-fx-font-size: 15px; -fx-font-weight: bold;");
 
-        // --- Tabel mekanik ---
         TableView<Mekanik> table = new TableView<>();
 
         TableColumn<Mekanik, String> colId = new TableColumn<>("ID");
@@ -279,7 +289,6 @@ public class MainApp extends Application {
         };
         refresh.run();
 
-        // --- Form insert mekanik ---
         TextField tfNama = new TextField();
         tfNama.setPromptText("Nama mekanik");
         Button btnTambah = new Button("Tambah Mekanik");
@@ -302,7 +311,6 @@ public class MainApp extends Application {
         HBox form = new HBox(10, tfNama, btnTambah);
         form.setAlignment(Pos.CENTER_LEFT);
 
-        // --- Tombol delete / refresh / menu ---
         Button btnHapus = new Button("Hapus Mekanik Terpilih");
         Button btnRefresh = new Button("Refresh");
         Button btnMenu = new Button("Menu");
@@ -353,7 +361,6 @@ public class MainApp extends Application {
         Label header = new Label("Tabel Pelanggan - " + user.getUsername());
         header.setStyle("-fx-font-size: 15px; -fx-font-weight: bold;");
 
-        // --- Tabel pelanggan ---
         TableView<Pelanggan> table = new TableView<>();
 
         TableColumn<Pelanggan, String> colId = new TableColumn<>("ID");
@@ -374,7 +381,6 @@ public class MainApp extends Application {
         };
         refresh.run();
 
-        // --- Form insert pelanggan ---
         TextField tfNama = new TextField();
         tfNama.setPromptText("Nama pelanggan");
         CheckBox cbMember = new CheckBox("Member");
@@ -401,7 +407,6 @@ public class MainApp extends Application {
         HBox form = new HBox(15, tfNama, cbMember, btnTambah);
         form.setAlignment(Pos.CENTER_LEFT);
 
-        // --- Tombol delete / refresh / menu ---
         Button btnHapus = new Button("Hapus Pelanggan Terpilih");
         Button btnRefresh = new Button("Refresh");
         Button btnMenu = new Button("Menu");
@@ -456,7 +461,6 @@ public class MainApp extends Application {
         Label header = new Label("Tabel Kendaraan - " + user.getUsername());
         header.setStyle("-fx-font-size: 15px; -fx-font-weight: bold;");
 
-        // --- Tabel kendaraan ---
         TableView<Kendaraan> table = new TableView<>();
 
         TableColumn<Kendaraan, String> colId = new TableColumn<>("ID");
@@ -525,32 +529,24 @@ public class MainApp extends Application {
             Node panel = switch (baru) {
                 case INSERT_DELETE -> panelInsertDeleteKendaraan(table, status, refresh);
                 case ASSIGN        -> panelAssignMekanikKendaraan(table, status, refresh);
-                case SELESAIKAN    -> panelAssignMekanikKendaraan(table, status, refresh); //placeholder
+                case SELESAIKAN    -> panelSelesaiServis(table, status, refresh); //placeholder
             };
             panelArea.getChildren().setAll(panel);
         });
         cbOpsi.setValue(Opsi.INSERT_DELETE);
 
-        stage.setScene(new Scene(root, 650, 480));
+        stage.setScene(new Scene(root, 900, 700));
 
     }
 
     private Node panelInsertDeleteKendaraan(TableView<Kendaraan> table, Label status, Runnable refresh) {
-        // --------Form insert kendaraan----------
+
         ChoiceBox<Pelanggan> cbPemilik = new ChoiceBox<>();
         cbPemilik.getItems().setAll(Main.staticPelangganList);
         cbPemilik.setConverter(new StringConverter<>() {
             @Override public String toString(Pelanggan p) { return p == null ? "" : p.getNama() + " (" + p.getId() + ")"; }
             @Override public Pelanggan fromString(String s) { return null; }
         });
-
-        ComboBox<Mekanik> cbMekanik = new ComboBox<>();
-        cbMekanik.getItems().setAll(Main.staticMekanikList);
-        cbMekanik.setConverter(new StringConverter<>() {
-            @Override public String toString(Mekanik m) { return m == null ? "" : m.getNama() + " (" + m.getId() + ")"; }
-            @Override public Mekanik fromString(String s) { return null; }
-        });
-        cbMekanik.setPromptText("Belum Assigned");
 
         ChoiceBox<String> cbJenis = new ChoiceBox<>();
         cbJenis.getItems().addAll(JenisKendaraan.Mobil, JenisKendaraan.Motor, JenisKendaraan.Sepeda);
@@ -568,7 +564,6 @@ public class MainApp extends Application {
         Runnable clearForm = () -> {
             cbJenis.setValue(null);
             cbPemilik.setValue(null);
-            cbMekanik.setValue(null);
             tfTahun.clear();
             tfModel.clear();
             tfMerk.clear();
@@ -579,7 +574,6 @@ public class MainApp extends Application {
 
         btnTambah.setOnAction(e -> {
             Pelanggan pemilik = cbPemilik.getValue();
-            Mekanik mekanik = cbMekanik.getValue();
             String jenis = cbJenis.getValue();
 
             if (pemilik == null || jenis == null || jenis.isBlank()) {
@@ -602,36 +596,31 @@ public class MainApp extends Application {
             }
 
             int ccMesin;
-            try {
-                ccMesin = Integer.parseInt(cc);
-            }catch (NumberFormatException ex) {
-                setStatus(status, "CC tidak valid.", false);
-                return;
+            if(JenisKendaraan.Bermesin(jenis)) {
+                try {
+                    ccMesin = Integer.parseInt(cc);
+                } catch (NumberFormatException ex) {
+                    setStatus(status, "CC tidak valid.", false);
+                    return;
+                }
             }
+            else ccMesin = 0;
 
             if (model.isEmpty() || merk.isEmpty()) {
                 setStatus(status, "Model dan Merk tidak boleh kosong.", false);
                 return;
             }
 
-            if(JenisKendaraan.Bermesin(jenis)) {
 
-            }
-
-            String mekanikId = (mekanik == null) ? null : mekanik.getId();
-            StatusKendaraan st = (mekanikId == null) ? StatusKendaraan.Standby : StatusKendaraan.Diservis;
-            boolean ok = DataKendaraanPelanggan.insertKendaraan(pemilik.getId(), mekanikId, jenis, String.valueOf(thn), model, merk, st, ccMesin);
+            boolean ok = DataKendaraanPelanggan.insertKendaraan(pemilik.getId(), jenis, String.valueOf(thn), model, merk, StatusKendaraan.Standby, ccMesin);
             if (ok) {
-                if(!(mekanikId == null) && !(mekanik.getStatus() == StatusMekanik.Assigned)) {
-                    DataKaryawan.updateStatusMekanik(mekanik, StatusMekanik.Assigned); // sebenernya gaperlu if statement tapi buat jaga"
-                }
                 refresh.run();
                 clearForm.run();
             }
             setStatus(status, ok ? "Kendaraan ditambahkan." : "Gagal menambahkan kendaraan.", ok);
         });
 
-        // ------Tombol clear------------
+
         Button btnClearForm = new Button("Clear");
         btnClearForm.setOnAction(e -> {
             clearForm.run();
@@ -639,14 +628,11 @@ public class MainApp extends Application {
 
         GridPane grid = new GridPane();
         grid.setHgap(10); grid.setVgap(7);
-        grid.addRow(0, new Label("Jenis:"),   cbJenis,   new Label("Tahun:"), tfTahun);
-        grid.addRow(1, new Label("Pemilik:"), cbPemilik, new Label("Model:"), tfModel);
-        grid.addRow(2, new Label("Mekanik:"), cbMekanik, new Label("Merk:"),  tfMerk);
-        VBox tombolAddClear = new VBox(7, btnTambah, btnClearForm);
-        HBox form = new HBox(15, grid, tombolAddClear);
-        form.setAlignment(Pos.CENTER_LEFT);
+        grid.addRow(0, new Label("Jenis:"), cbJenis, tfTahun, tfCC);
+        grid.addRow(1, new Label("Pemilik:"), cbPemilik, tfModel, btnTambah);
+        grid.addRow(2, new Label("Clear Form:"), btnClearForm, tfMerk);
 
-        // ------Tombol delete------------
+
         Button btnHapus = new Button("Hapus Kendaraan Terpilih");
 
         btnHapus.setOnAction(e -> {
@@ -666,7 +652,7 @@ public class MainApp extends Application {
             });
         });
 
-        return new VBox(10, new Label("Insert kendaraan Baru:"), form, btnHapus, status);
+        return new VBox(10, new Label("Insert kendaraan Baru:"), grid, btnHapus, status);
     }
 
     private Node panelAssignMekanikKendaraan(TableView<Kendaraan> table, Label status, Runnable refresh) {
@@ -695,30 +681,216 @@ public class MainApp extends Application {
     }
 
     private Node panelSelesaiServis(TableView<Kendaraan> table, Label status, Runnable refresh) {
-        ChoiceBox<Mekanik> cbMekanik = new ChoiceBox<>();
-        cbMekanik.getItems().setAll(Main.staticMekanikList);
-        cbMekanik.setConverter(new StringConverter<>() {
-            @Override public String toString(Mekanik m) { return m == null ? "" : m.getNama() + " (" + m.getId() + ")"; }
-            @Override public Mekanik fromString(String s) { return null; }
-        });
 
-        Button btnAssign = new Button("Assign mekanik");
-        btnAssign.setOnAction(e -> {
-            Mekanik m = cbMekanik.getValue();
+        List<CheckMenuItem> sparepartChoices = new ArrayList<>();
+        for (Sparepart sp : Main.staticSparepartList) {
+            sparepartChoices.add(new CheckMenuItem(sp.getId() + ". " + sp.getTipe().toString()));
+        }
+
+        MenuButton mbSparePart = new MenuButton("Spareparts Digunakan");
+        mbSparePart.getItems().setAll(sparepartChoices);
+
+        Button btnSelesai = new Button("Selesaikan Servis");
+        btnSelesai.setOnAction(e -> {
             Kendaraan k = table.getSelectionModel().getSelectedItem();
-            if (m == null)  { setStatus(status, "Pilih mekanik terlebih dahulu.", false); return; }
             if (k == null)  { setStatus(status, "Pilih kendaraan di tabel terlebih dahulu.", false); return; }
             if (k.getStatus() == StatusKendaraan.Selesai) { setStatus(status, "Kendaraan sudah selesai diservis.", false); return; }
-            if (m.getStatus() == StatusMekanik.Assigned) { setStatus(status, "Mekanik sedang sibuk.", false); return; }
+            Mekanik m = DataKaryawan.getMekanikById(k.getMekanikId());
+            if (m == null)  { setStatus(status, "Mekanik tidak ditemukan.", false); return; }
 
-            boolean ok = DataTransaksi.assignMekanik(k, m);
-            if (ok) refresh.run();
-            setStatus(status, ok ? "Mekanik berhasil di-assign." : "Gagal assign mekanik.", ok);
+            List<String> selectedSpareparts = mbSparePart.getItems().stream()
+                    .map(item -> (CheckMenuItem) item)
+                    .filter(CheckMenuItem::isSelected)
+                    .map(MenuItem::getText)
+                    .toList();
+
+            if(selectedSpareparts.isEmpty()) {
+                setStatus(status, "Pilih sparepart yang diperlukan.", false);
+                return;
+            }
+            List<Sparepart> spareparts = new ArrayList<>();
+            for (var s : selectedSpareparts) {
+                int id = Integer.parseInt(String.valueOf(s.charAt(0))); // char 0 itu id
+                spareparts.add(DataInventaris.getSparepartFromID(id));
+            }
+
+            for (Sparepart sp : spareparts) {
+                if (sp.getStok() <= 0) { setStatus(status, "Stok sparepart: (" + sp.getTipe().toString() + ") kosong", false); return; }
+            }
+
+            boolean ok = DataTransaksi.selesaiServis(k, m, spareparts.toArray(Sparepart[]::new), stage);
+            if (ok) {
+                refresh.run();
+                for (Sparepart sp : spareparts) {
+                DataInventaris.modifyStokSparepart(sp.getId(), -1);
+                }
+                Main.staticSparepartList = DataInventaris.getAllSparepart();
+            }
+            setStatus(status, ok ? "Servis diselesaikan." : "Gagal selesaikan servis.", ok);
         });
 
-        return new VBox(10, new Label("Assign mekanik pada kendaraan terpilih:"), cbMekanik, btnAssign, status);
+        return new VBox(10, new Label("Selesaikan servis pada kendaraan terpilih:"), mbSparePart, btnSelesai, status);
     }
 
+
+    private void showTabelRiwayatServis(User user) {
+        Label header = new Label("Tabel Riwayat Servis - " + user.getUsername());
+        header.setStyle("-fx-font-size: 15px; -fx-font-weight: bold;");
+
+        TableView<RiwayatServis> table = new TableView<>();
+
+        TableColumn<RiwayatServis, String> colId = new TableColumn<>("ID");
+        colId.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().getId())));
+
+        TableColumn<RiwayatServis, String> colKendaraanId = new TableColumn<>("Kendaraan_ID");
+        colKendaraanId.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getKendaraanId()));
+
+        TableColumn<RiwayatServis, String> colMekanikId = new TableColumn<>("Mekanik_ID");
+        colMekanikId.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getMekanikId()));
+
+        table.getColumns().addAll(colId, colKendaraanId, colMekanikId);
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+
+        Runnable refresh = () -> {
+            Main.staticRiwayatServisList = DataTransaksi.getAllRiwayatService();
+            table.setItems(FXCollections.observableArrayList(Main.staticRiwayatServisList));
+        };
+        refresh.run();
+
+        Button btnCetakStruk = new Button("Cetak Struk");
+
+        Label status = new Label();
+
+        btnCetakStruk.setOnAction(e -> {
+            RiwayatServis selected = table.getSelectionModel().getSelectedItem();
+            if (selected == null) {
+                setStatus(status, "Pilih riwayat di tabel terlebih dahulu.", false);
+                return;
+            }
+            DataTransaksi.outputStrukRiwayatServis(selected, stage);
+            refresh.run();
+            setStatus(status, "Riwayat dicetak", true);
+        });
+
+        Button btnHapus = new Button("Hapus Riwayat");
+        Button btnRefresh = new Button("Refresh");
+        Button btnMenu = new Button("Menu");
+
+        btnHapus.setOnAction(e -> {
+            RiwayatServis selected = table.getSelectionModel().getSelectedItem();
+            if (selected == null) {
+                setStatus(status, "Pilih riwayat di tabel terlebih dahulu.", false);
+                return;
+            }
+
+            Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
+                    "Hapus riwayat ?", ButtonType.YES, ButtonType.NO);
+            confirm.setHeaderText(null);
+            confirm.showAndWait().ifPresent(btn -> {
+                if (btn == ButtonType.YES) {
+                    DataTransaksi.deleteRiwayatServis(selected.getId());
+                    refresh.run();
+                    setStatus(status, "Riwayat dihapus", true);
+                }
+            });
+        });
+
+        btnRefresh.setOnAction(e -> {
+            refresh.run();
+            setStatus(status, "Data riwayat diperbarui.", true);
+        });
+
+        btnMenu.setOnAction(e -> {
+            if(user.isAdmin()) menuAdmin(user);
+            else menuPetugas(user);
+        });
+
+        HBox actions = new HBox(10, btnCetakStruk, btnHapus, btnRefresh, btnMenu);
+        actions.setAlignment(Pos.CENTER_LEFT);
+
+        VBox bottom = new VBox(10, actions, status);
+        bottom.setPadding(new Insets(10, 0, 0, 0));
+
+        BorderPane root = new BorderPane();
+        root.setPadding(new Insets(15));
+        root.setTop(header);
+        BorderPane.setMargin(header, new Insets(0, 0, 10, 0));
+        root.setCenter(table);
+        root.setBottom(bottom);
+
+        stage.setScene(new Scene(root, 650, 480));
+    }
+
+    private void showTabelInventaris(User user) {
+        Label header = new Label("Tabel Inventaris - " + user.getUsername());
+        header.setStyle("-fx-font-size: 15px; -fx-font-weight: bold;");
+
+        TableView<Sparepart> table = new TableView<>();
+
+        TableColumn<Sparepart, String> colId = new TableColumn<>("ID");
+        colId.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().getId())));
+
+        TableColumn<Sparepart, String> colTipe = new TableColumn<>("Tipe");
+        colTipe.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTipe().toString()));
+
+        TableColumn<Sparepart, String> colHargaBeli = new TableColumn<>("Harga Beli");
+        colHargaBeli.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().getHargaBeli())));
+
+        TableColumn<Sparepart, String> colHargaJual = new TableColumn<>("Harga Jual");
+        colHargaJual.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().getHargaJual())));
+
+        TableColumn<Sparepart, String> colStok = new TableColumn<>("Stok");
+        colStok.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().getStok())));
+
+        table.getColumns().addAll(colId, colTipe, colHargaBeli, colHargaJual, colStok);
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+
+        Runnable refresh = () -> {
+            Main.staticSparepartList = DataInventaris.getAllSparepart();
+            table.setItems(FXCollections.observableArrayList(Main.staticSparepartList));
+        };
+        refresh.run();
+
+        Button btnRestock = new Button("Restock");
+
+        Label status = new Label();
+
+        btnRestock.setOnAction(e -> {
+            for(Sparepart sp : Main.staticSparepartList) {
+                DataInventaris.modifyStokSparepart(sp.getId(), 1);
+            }
+            refresh.run();
+            setStatus(status, "Sparepart telah di re-stock", true);
+        });
+
+        Button btnRefresh = new Button("Refresh");
+        Button btnMenu = new Button("Menu");
+
+        btnRefresh.setOnAction(e -> {
+            refresh.run();
+            setStatus(status, "Data riwayat diperbarui.", true);
+        });
+
+        btnMenu.setOnAction(e -> {
+            if(user.isAdmin()) menuAdmin(user);
+            else menuPetugas(user);
+        });
+
+        HBox actions = new HBox(10, btnRestock, btnRefresh, btnMenu);
+        actions.setAlignment(Pos.CENTER_LEFT);
+
+        VBox bottom = new VBox(10, actions, status);
+        bottom.setPadding(new Insets(10, 0, 0, 0));
+
+        BorderPane root = new BorderPane();
+        root.setPadding(new Insets(15));
+        root.setTop(header);
+        BorderPane.setMargin(header, new Insets(0, 0, 10, 0));
+        root.setCenter(table);
+        root.setBottom(bottom);
+
+        stage.setScene(new Scene(root, 650, 480));
+    }
 
 
 }
